@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "id": "pi.sidechat",
+  "name": "Side Chat",
+  "version": "1.0.0",
+  "description": "A side chat panel to ask quick questions without interrupting your main conversation. Docks in the right work panel.",
+  "i18n": {
+    "en": {
+      "name": "Side Chat",
+      "description": "A side chat panel to ask quick questions without interrupting your main conversation.",
+      "safetyNotes": "Sends messages to the AI model through the host bridge. No file access, no network requests beyond the model API."
+    },
+    "zh-CN": {
+      "name": "侧边聊天",
+      "description": "侧边聊天面板，在不打断主对话的情况下快速提问。",
+      "safetyNotes": "通过主机桥接将消息发送到 AI 模型。无文件访问，除模型 API 外无网络请求。"
+    }
+  },
+  "author": "User",
+  "categories": [
+    "productivity"
+  ],
+  "changelog": "Initial release: side chat panel for quick questions.",
+  "safetyNotes": "Sends messages to the AI model through the host bridge. No file access, no network requests beyond the model API.",
+  "main": "main.js",
+  "contributes": {
+    "views": [
+      {
+        "id": "chat",
+        "title": {
+          "en": "Side Chat",
+          "zh-CN": "侧边聊天"
+        },
+        "icon": "message",
+        "entry": "renderer/index.html",
+        "order": 50
+      }
+    ],
+    "commands": [
+      {
+        "id": "sidechat.open",
+        "title": "Side Chat: Open",
+        "keywords": [
+          "chat",
+          "side",
+          "question",
+          "ask",
+          "聊天",
+          "提问"
+        ],
+        "category": "Chat"
+      }
+    ]
+  },
+  "permissions": [
+    "ui.view",
+    "agent.complete",
+    "models.list"
+  ],
+  "engines": {
+    "piDesktop": ">=0.8.0"
+  },
+  "activationEvents": [
+    "onStartup",
+    "onCommand:sidechat.open"
+  ]
+}

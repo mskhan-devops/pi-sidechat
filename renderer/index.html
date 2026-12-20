@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="pi-plugin-chrome" content="v3" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:; font-src 'self' file:; connect-src 'none';" />
+    <title>Side Chat</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="toolbar">
+        <div class="toolbar-left">
+          <select id="modelSelect" class="model-select">
+            <option value="">Default model</option>
+          </select>
+        </div>
+        <button type="button" id="clearBtn" class="icon-button" title="Clear chat">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+            <path d="M5.5 5.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5zM6 8.5a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 0 1h-8a.5.5 0 0 1-.5-.5zm0-3a.5.5 0 0 1 .5-.5h8a.5.5 0 0 1 0 1h-8a.5.5 0 0 1-.5-.5z"/>
+            <path d="M2 2h12v12H2V2zm1 1v10h10V3H3z"/>
+          </svg>
+        </button>
+      </header>
+      
+      <div class="chat-container" id="chatContainer">
+        <div class="messages" id="messages">
+          <div class="empty-state" id="emptyState">
+            <p>Start a conversation by typing a message below.</p>
+          </div>
+        </div>
+        
+        <div class="input-container">
+          <textarea
+            id="input"
+            placeholder="Ask a question..."
+            rows="3"
+          ></textarea>
+          <button type="button" id="sendBtn" class="send-button">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+              <path d="M15.854.146a.5.5 0 0 1 .11.54l-5.819 14.547a.75.75 0 0 1-1.329.124l-3.178-4.995L.643 7.184a.75.75 0 0 1 .124-1.33L15.314.037a.5.5 0 0 1 .54.11ZM6.636 10.07l2.761 4.338L14.13 2.576 6.636 10.07Zm6.787-8.201-6.246 8.201 4.537-6.246 1.71-1.955Zm-9.196 3.25 4.995 3.177L8.215 4.64 4.223 5.12Z"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="panel.js"></script>
+  </body>
+</html>
