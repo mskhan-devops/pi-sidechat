@@ -79,6 +79,7 @@ function renderMessages(history) {
 }
 
 // Create message element
+// Create message element
 function createMessageElement(message) {
   const container = document.createElement("div");
   container.className = `message ${message.role}`;
@@ -89,7 +90,20 @@ function createMessageElement(message) {
   
   const contentEl = document.createElement("div");
   contentEl.className = "message-content";
-  contentEl.textContent = message.content;
+  
+  // Render markdown for assistant messages, plain text for user messages
+  if (message.role === "assistant") {
+    try {
+      const rawHtml = marked.parse(message.content);
+      const cleanHtml = DOMPurify.sanitize(rawHtml);
+      contentEl.innerHTML = cleanHtml;
+    } catch (error) {
+      console.error("Failed to parse markdown:", error);
+      contentEl.textContent = message.content;
+    }
+  } else {
+    contentEl.textContent = message.content;
+  }
   
   container.appendChild(roleEl);
   container.appendChild(contentEl);
