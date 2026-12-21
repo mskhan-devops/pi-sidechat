@@ -55,8 +55,10 @@
   "permissions": [
     "ui.view",
     "agent.complete",
-    "models.list"
+    "models.list",
+    "clipboard.write"
   ],
+
   "engines": {
     "piDesktop": ">=0.8.0"
   },

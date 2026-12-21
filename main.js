@@ -119,15 +119,12 @@ async function onPanelInvoke(channel, payload) {
     case "chat.clear":
       return clearHistory();
     case "clipboard.writeText":
-      // Copy text to system clipboard using host API
+      // Copy text to system clipboard using PI-Desktop clipboard API
       if (!args.text || typeof args.text !== "string") {
         throw new Error("No text provided");
       }
-      await pi.ui.copyToClipboard(args.text);
+      await pi.clipboard.writeText(args.text);
       return { ok: true };
-    case "clipboard.readText":
-      // Read text from system clipboard
-      return await pi.ui.readClipboard();
     default:
       throw new Error(`Unsupported channel: ${channel}`);
   }
