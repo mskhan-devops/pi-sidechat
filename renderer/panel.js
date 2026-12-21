@@ -103,10 +103,10 @@ function createMessageElement(message) {
   
   copyBtn.addEventListener("click", async () => {
     try {
-      // Get text content (for markdown, get the text from the original message)
+      // Get text content
       const textToCopy = message.content;
       
-      // Use the backend to copy to clipboard
+      // Call clipboard API (this should be available in the renderer context)
       await window.pluginBridge.invoke("clipboard.writeText", { text: textToCopy });
       
       // Show copied feedback
