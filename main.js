@@ -118,6 +118,25 @@ async function onPanelInvoke(channel, payload) {
       return sendMessage(args.message, args.model);
     case "chat.clear":
       return clearHistory();
+    case "clipboard.copy":
+      // Copy text to system clipboard
+      if (!args.text || typeof args.text !== "string") {
+        throw new Error("No text provided");
+      }
+      try {
+        // Use Electron clipboard API
+        const { clipboard } = require("electron");
+        clipboard.writeText(args.text);
+        return { ok: true };
+      } catch (error) {
+        console.error("[sidechat] Clipboard copy failed:", error);
+        // Try alternative: use pi.ui if available
+        if (pi.ui && typeof pi.ui.copyToClipboard === "function") {
+          await pi.ui.copyToClipboard(args.text);
+          return { ok: true };
+        }
+        throw new Error("Clipboard copy not available");
+      }
     default:
       throw new Error(`Unsupported channel: ${channel}`);
   }

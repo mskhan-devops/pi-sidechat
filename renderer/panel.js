@@ -96,20 +96,8 @@ function createMessageElement(message) {
       // Get text content (for markdown, get the text from the original message)
       const textToCopy = message.content;
       
-      // Try Clipboard API first
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(textToCopy);
-      } else {
-        // Fallback to textarea method for environments where Clipboard API doesn't work
-        const textarea = document.createElement("textarea");
-        textarea.value = textToCopy;
-        textarea.style.position = "fixed";
-        textarea.style.opacity = "0";
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand("copy");
-        document.body.removeChild(textarea);
-      }
+      // Use the backend to copy to clipboard
+      await window.pluginBridge.invoke("clipboard.copy", { text: textToCopy });
       
       // Show copied feedback
       copyBtn.classList.add("copied");
@@ -117,6 +105,16 @@ function createMessageElement(message) {
       
       setTimeout(() => {
         copyBtn.classList.remove("copied");
+        copyBtn.querySelector("span").textContent = "Copy";
+      }, 2000);
+    } catch (error) {
+      console.error("Failed to copy:", error);
+      copyBtn.querySelector("span").textContent = "Failed";
+      setTimeout(() => {
+        copyBtn.querySelector("span").textContent = "Copy";
+      }, 2000);
+    }
+  });
         copyBtn.querySelector("span").textContent = "Copy";
       }, 2000);
     } catch (error) {
