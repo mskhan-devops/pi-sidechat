@@ -91,6 +91,17 @@ function createMessageElement(message) {
   roleEl.textContent = message.role === "user" ? "You" : "Assistant";
   
   // Add copy button
+  const copyBtn = document.createElement("button");
+  copyBtn.className = "copy-button";
+  copyBtn.type = "button";
+  copyBtn.innerHTML = `
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
+      <path d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V2zm2-2v8h8V2H6z"/>
+      <path d="M2 6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6zm2-2v8h8V6H4z"/>
+    </svg>
+    <span>Copy</span>
+  `;
+  
   copyBtn.addEventListener("click", async () => {
     try {
       // Get text content (for markdown, get the text from the original message)
@@ -104,27 +115,6 @@ function createMessageElement(message) {
       copyBtn.querySelector("span").textContent = "Copied!";
       
       setTimeout(() => {
-        copyBtn.classList.remove("copied");
-        copyBtn.querySelector("span").textContent = "Copy";
-      }, 2000);
-    } catch (error) {
-      console.error("Failed to copy:", error);
-      copyBtn.querySelector("span").textContent = "Failed";
-      setTimeout(() => {
-        copyBtn.querySelector("span").textContent = "Copy";
-      }, 2000);
-    }
-  });
-        copyBtn.querySelector("span").textContent = "Copy";
-      }, 2000);
-    } catch (error) {
-      console.error("Failed to copy:", error);
-      copyBtn.querySelector("span").textContent = "Failed";
-      setTimeout(() => {
-        copyBtn.querySelector("span").textContent = "Copy";
-      }, 2000);
-    }
-  });
         copyBtn.classList.remove("copied");
         copyBtn.querySelector("span").textContent = "Copy";
       }, 2000);
