@@ -30,7 +30,7 @@ async function loadModels() {
       while (modelSelect.options.length > 1) {
         modelSelect.remove(1);
       }
-      
+
       // Add models
       result.models.forEach((model) => {
         const option = document.createElement("option");
@@ -66,15 +66,15 @@ function renderMessages(history) {
     emptyState.hidden = false;
     return;
   }
-  
+
   emptyState.hidden = true;
   messagesEl.innerHTML = "";
-  
+
   history.forEach((message) => {
     const messageEl = createMessageElement(message);
     messagesEl.appendChild(messageEl);
   });
-  
+
   scrollToBottom();
 }
 
@@ -82,14 +82,14 @@ function renderMessages(history) {
 function createMessageElement(message) {
   const container = document.createElement("div");
   container.className = `message ${message.role}`;
-  
+
   const headerEl = document.createElement("div");
   headerEl.className = "message-header";
-  
+
   const roleEl = document.createElement("div");
   roleEl.className = "message-role";
   roleEl.textContent = message.role === "user" ? "You" : "Assistant";
-  
+
   // Add copy button
   const copyBtn = document.createElement("button");
   copyBtn.className = "copy-button";
@@ -100,36 +100,17 @@ function createMessageElement(message) {
     </svg>
     <span>Copy</span>
   `;
-  
+
   copyBtn.addEventListener("click", async () => {
-  copyBtn.addEventListener("click", async () => {
+    const textToCopy = message.content;
     try {
-      // Get text content
-      const textToCopy = message.content;
-      
-      // Use Web Clipboard API directly in renderer
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(textToCopy);
-      } else {
-        // Fallback: create temporary textarea and use execCommand
-        const textarea = document.createElement("textarea");
-        textarea.value = textToCopy;
-        textarea.style.position = "fixed";
-        textarea.style.opacity = "0";
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand("copy");
-        document.body.removeChild(textarea);
-      }
-      
-      // Show copied feedback
+      // Use PI-Desktop's built-in clipboard channel via the plugin bridge.
+      // This is handled by the host directly and requires the
+      // "clipboard.write" permission declared in manifest.json.
+      await window.pluginBridge.invoke("clipboard.writeText", { text: textToCopy });
+
       copyBtn.classList.add("copied");
       copyBtn.querySelector("span").textContent = "Copied!";
-      
-      setTimeout(() => {
-        copyBtn.classList.remove("copied");
-        copyBtn.querySelector("span").textContent = "Copy";
-      }, 2000);
     } catch (error) {
       console.error("Failed to copy:", error);
       console.error("Error details:", {
@@ -138,19 +119,20 @@ function createMessageElement(message) {
         stack: error.stack,
       });
       copyBtn.querySelector("span").textContent = "Failed";
+    } finally {
       setTimeout(() => {
+        copyBtn.classList.remove("copied");
         copyBtn.querySelector("span").textContent = "Copy";
       }, 2000);
     }
   });
-  });
-  
+
   headerEl.appendChild(roleEl);
   headerEl.appendChild(copyBtn);
-  
+
   const contentEl = document.createElement("div");
   contentEl.className = "message-content";
-  
+
   // Render markdown for assistant messages, plain text for user messages
   if (message.role === "assistant") {
     try {
@@ -164,10 +146,10 @@ function createMessageElement(message) {
   } else {
     contentEl.textContent = message.content;
   }
-  
+
   container.appendChild(headerEl);
   container.appendChild(contentEl);
-  
+
   return container;
 }
 
@@ -176,7 +158,7 @@ function addMessage(message) {
   if (emptyState.hidden === false) {
     emptyState.hidden = true;
   }
-  
+
   const messageEl = createMessageElement(message);
   messagesEl.appendChild(messageEl);
   scrollToBottom();
@@ -187,15 +169,15 @@ function showTypingIndicator() {
   const indicator = document.createElement("div");
   indicator.className = "message assistant";
   indicator.id = "typingIndicator";
-  
+
   const roleEl = document.createElement("div");
   roleEl.className = "message-role";
   roleEl.textContent = "Assistant";
-  
+
   const typingEl = document.createElement("div");
   typingEl.className = "typing-indicator";
   typingEl.innerHTML = "<span></span><span></span><span></span>";
-  
+
   indicator.appendChild(roleEl);
   indicator.appendChild(typingEl);
   messagesEl.appendChild(indicator);
@@ -214,25 +196,25 @@ function hideTypingIndicator() {
 async function sendMessage() {
   const message = input.value.trim();
   if (!message || isTyping) return;
-  
+
   isTyping = true;
   input.value = "";
   sendBtn.disabled = true;
-  
+
   // Add user message to UI
   addMessage({ role: "user", content: message });
-  
+
   // Show typing indicator
   showTypingIndicator();
-  
+
   try {
     const result = await window.pluginBridge.invoke("chat.send", {
       message,
       model: modelSelect.value || undefined,
     });
-    
+
     hideTypingIndicator();
-    
+
     if (result.ok && result.response) {
       addMessage({ role: "assistant", content: result.response });
     } else {
@@ -276,16 +258,16 @@ function scrollToBottom() {
 // Setup event listeners
 function setupEventListeners() {
   sendBtn.addEventListener("click", sendMessage);
-  
+
   input.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       sendMessage();
     }
   });
-  
+
   clearBtn.addEventListener("click", clearChat);
-  
+
   modelSelect.addEventListener("change", (e) => {
     selectedModel = e.target.value;
   });
