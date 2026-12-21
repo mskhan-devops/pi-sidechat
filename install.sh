@@ -39,19 +39,25 @@ const fs = require('fs');
 const registryFile = '$REGISTRY_FILE';
 const registry = JSON.parse(fs.readFileSync(registryFile, 'utf8'));
 
+// Permissions are granted at install time from this registry entry, so they
+// must always mirror manifest.json. A hardcoded list silently drops any
+// permission added to the manifest later (e.g. clipboard.write), which makes
+// the matching bridge calls fail with PERMISSION_DENIED at runtime.
+const manifest = JSON.parse(fs.readFileSync('$PLUGIN_DIR/manifest.json', 'utf8'));
+
 // Check if plugin already exists
 const existingIndex = registry.findIndex(p => p.id === 'pi.sidechat');
 
 const pluginEntry = {
   id: 'pi.sidechat',
   name: 'Side Chat',
-  version: '1.0.0',
+  version: manifest.version || '1.0.0',
   enabled: true,
   scope: 'user',
   source: 'manual',
   bundled: false,
   status: 'active',
-  permissions: ['ui.view', 'agent.complete', 'models.list'],
+  permissions: manifest.permissions || [],
   path: 'installed/pi.sidechat',
   capabilities: ['view', 'commands'],
   description: 'A side chat panel to ask quick questions without interrupting your main conversation.',

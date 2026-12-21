@@ -10,6 +10,9 @@
  * - ui.view: work-panel view
  * - agent.complete: send messages to AI model
  * - models.list: list available models
+ * - clipboard.write: copy message text (handled by the host's fixed
+ *   "clipboard.writeText" bridge channel — fixed channels never reach
+ *   onPanelInvoke, so no plugin-side handler is needed)
  */
 
 let conversationHistory = [];
@@ -118,13 +121,6 @@ async function onPanelInvoke(channel, payload) {
       return sendMessage(args.message, args.model);
     case "chat.clear":
       return clearHistory();
-    case "clipboard.writeText":
-      // Copy text to system clipboard using PI-Desktop clipboard API
-      if (!args.text || typeof args.text !== "string") {
-        throw new Error("No text provided");
-      }
-      await pi.clipboard.writeText(args.text);
-      return { ok: true };
     default:
       throw new Error(`Unsupported channel: ${channel}`);
   }
