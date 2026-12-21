@@ -124,18 +124,42 @@ async function onPanelInvoke(channel, payload) {
         throw new Error("No text provided");
       }
       try {
-        // Use Electron clipboard API
-        const { clipboard } = require("electron");
-        clipboard.writeText(args.text);
-        return { ok: true };
-      } catch (error) {
-        console.error("[sidechat] Clipboard copy failed:", error);
-        // Try alternative: use pi.ui if available
+        // Try multiple approaches in order of preference
+        
+        // 1. Try using pi.ui.copyToClipboard if available
         if (pi.ui && typeof pi.ui.copyToClipboard === "function") {
           await pi.ui.copyToClipboard(args.text);
           return { ok: true };
         }
-        throw new Error("Clipboard copy not available");
+        
+        // 2. Try Electron clipboard
+        try {
+          const { clipboard } = require("electron");
+          clipboard.writeText(args.text);
+          return { ok: true };
+        } catch (e) {
+          // Electron clipboard not available, continue
+        }
+        
+        // 3. Use Node.js child_process to copy via system clipboard command
+        const { exec } = require("child_process");
+        const { promisify } = require("util");
+        const execAsync = promisify(exec);
+        
+        // Detect platform and use appropriate clipboard command
+        if (process.platform === "darwin") {
+          await execAsync(`echo ${JSON.stringify(args.text)} | pbcopy`);
+        } else if (process.platform === "win32") {
+          await execAsync(`clip`, { input: args.text });
+        } else {
+          // Linux - try xclip or xsel
+          await execAsync(`echo ${JSON.stringify(args.text)} | xclip -selection clipboard`);
+        }
+        
+        return { ok: true };
+      } catch (error) {
+        console.error("[sidechat] Clipboard copy failed:", error);
+        throw new Error("Clipboard copy not available: " + error.message);
       }
     default:
       throw new Error(`Unsupported channel: ${channel}`);
