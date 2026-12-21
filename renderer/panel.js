@@ -96,9 +96,9 @@ function createMessageElement(message) {
   copyBtn.type = "button";
   copyBtn.innerHTML = `
     <svg width="12" height="12" viewBox="0 0 16 16" fill="currentColor">
-      <path d="M4 2a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V2zm2-2v8h8V2H6z"/>
       <path d="M2 6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6zm2-2v8h8V6H4z"/>
     </svg>
+    <span>Copy</span>
     <span>Copy</span>
   `;
   
@@ -108,7 +108,7 @@ function createMessageElement(message) {
       const textToCopy = message.content;
       
       // Use the backend to copy to clipboard
-      await window.pluginBridge.invoke("clipboard.copy", { text: textToCopy });
+      await window.pluginBridge.invoke("clipboard.writeText", { text: textToCopy });
       
       // Show copied feedback
       copyBtn.classList.add("copied");
