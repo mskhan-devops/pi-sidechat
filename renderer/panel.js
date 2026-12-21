@@ -99,7 +99,6 @@ function createMessageElement(message) {
       <path d="M2 6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6zm2-2v8h8V6H4z"/>
     </svg>
     <span>Copy</span>
-    <span>Copy</span>
   `;
   
   copyBtn.addEventListener("click", async () => {
@@ -120,6 +119,11 @@ function createMessageElement(message) {
       }, 2000);
     } catch (error) {
       console.error("Failed to copy:", error);
+      console.error("Error details:", {
+        name: error.name,
+        message: error.message,
+        stack: error.stack,
+      });
       copyBtn.querySelector("span").textContent = "Failed";
       setTimeout(() => {
         copyBtn.querySelector("span").textContent = "Copy";
