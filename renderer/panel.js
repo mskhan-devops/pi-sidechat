@@ -102,12 +102,25 @@ function createMessageElement(message) {
   `;
   
   copyBtn.addEventListener("click", async () => {
+  copyBtn.addEventListener("click", async () => {
     try {
       // Get text content
       const textToCopy = message.content;
       
-      // Call clipboard API (this should be available in the renderer context)
-      await window.pluginBridge.invoke("clipboard.writeText", { text: textToCopy });
+      // Use Web Clipboard API directly in renderer
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(textToCopy);
+      } else {
+        // Fallback: create temporary textarea and use execCommand
+        const textarea = document.createElement("textarea");
+        textarea.value = textToCopy;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+      }
       
       // Show copied feedback
       copyBtn.classList.add("copied");
@@ -129,6 +142,7 @@ function createMessageElement(message) {
         copyBtn.querySelector("span").textContent = "Copy";
       }, 2000);
     }
+  });
   });
   
   headerEl.appendChild(roleEl);
